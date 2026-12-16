@@ -24,8 +24,6 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
 
     - name: Cache Gradle packages
       uses: actions/cache@v3
@@ -60,15 +58,6 @@ jobs:
         name: test-reports
         path: app/build/reports/tests/testDebugUnitTest/
 
-    - name: Generate test coverage report
-      run: ./gradlew jacocoTestReport
-
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
-      with:
-        file: app/build/reports/jacoco/test/jacocoTestReport.xml
-        flags: unittests
-        name: codecov-umbrella
 
   build:
     needs: test
@@ -84,8 +73,6 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
 
     - name: Cache Gradle packages
       uses: actions/cache@v3
