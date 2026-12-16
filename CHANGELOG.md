@@ -7,12 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 📋 Planned
-- Enhanced notification settings and customization options
-- Multiple reminder time configurations (beyond 1-minute default)
-- Calendar-specific reminder settings
-- Dark mode theme improvements
-- Performance optimizations for large calendar datasets
+Rewrite of the scheduling and alarm code.
+
+### Fixed
+- Tapping **Dismiss** sometimes did nothing: two reminders of the same event were shown as one card but stored
+  as two alarms, so dismissing removed only one and the card stayed; the screen could also lose its update
+  callback when it was recreated.
+- Leaving the alarm screen (Home, Back, app switch) lost the alarm: it was excluded from Recents and had no
+  notification. The alarm now rings from a foreground service with a full-screen notification and stays
+  reachable from the notification and Recents until dismissed or snoozed.
+- Alarms were not restored after a reboot (the boot receiver's `package:` data filter never matched `BOOT_COMPLETED`).
+- Only one occurrence of a recurring event got an alarm (alarms were keyed by event id only).
+- Moving an event did not move its alarm; deleted events could still ring; two different schedulers
+  (UI and background worker) created duplicate alarms with different ids.
+- Ringing state lived only in memory, so it vanished when Android killed the app.
+- Alarm volume was scaled down twice (system alarm volume applied on top of the stream volume).
+- All-day events rang at UTC midnight (e.g. 7 PM the day before in New York).
+- On Android 10+ the alarm screen could not open from the background unless "Display over other apps" was
+  granted; on Android 14+ full-screen notifications were not requested; notification permission was never asked.
+- A background worker woke the phone every minute, around the clock.
+- Release builds could not be configured without a keystore; malformed backup rules XML; `gradlew` not executable.
+
+### Added
+- Settings: use the event's own reminders, extra reminder on/off and timing (0–30 min), all-day events,
+  calendar selection, alarm sound, vibration, fade-in, stop ringing after, notification snooze length.
+- Test alarm, "Dismiss all", snooze choices from 1 minute to 2 hours, notification Snooze / Dismiss buttons.
+- Main screen shows what still needs to be allowed, the next alarm and upcoming events with their reminders,
+  and refreshes when the calendar changes.
+- Declined and cancelled events are skipped; e-mail/SMS-only reminders do not ring.
+
+### Changed
+- Minimum Android version is now 8.0 (API 26).
+- UI rewritten in Jetpack Compose with Material 3 and dynamic colour; follows the system dark mode.
+- Removed Hilt, ktlint/detekt/jacoco/Sonar configuration and the screenshot/debug modes.
 
 ## [1.0.0] - 2025-09-20
 

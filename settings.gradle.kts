@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Full Screen Calender Reminder"
+rootProject.name = "Vibe Calendar Alarm"
 include(":app")
  
